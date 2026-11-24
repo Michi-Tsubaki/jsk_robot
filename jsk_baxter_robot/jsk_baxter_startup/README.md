@@ -158,6 +158,43 @@ and `/baxter/{left,right}/gripper_{state,status}` using their corresponding stan
 under `/robot/limb/{left,right}/follow_joint_trajectory` and
 `/robot/end_effector/{left,right}_gripper/gripper_action`.
 
+### Send both arms to baxtereus reset-pose from ROS 2
+
+With the ROS 1 SDK arm trajectory servers and action-enabled bridge running,
+use a pure ROS 2 shell:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/colcon_ws/install/setup.bash
+ros2 run jsk_baxter_startup reset_pose.py
+```
+
+This command moves the real arms, then opens both grippers to 100%. It sends `FollowJointTrajectory` goals
+on `/robot/limb/{left,right}/follow_joint_trajectory`. Targets come from
+`baxtereus/baxter.yaml` (`reset-pose`), in degrees, ordered s0/s1/e0/e1/w0/w1/w2:
+left `[20, -25, -40, 60, -20, 80, 0]`, right `[-20, -25, 40, 60, 20, 80, 0]`.
+Fresh `/robot/joint_states` are required. Motion duration is fixed at 2.5 seconds. Both servers must be available before sending
+either goal. Failures or interruption trigger cancellation requests for accepted
+goals. This joint interpolation does not perform collision planning; check the
+path before executing.
+
+### Inward-facing init-pose
+
+```bash
+ros2 run jsk_baxter_startup init_pose.py
+```
+
+This pose tilts each gripper 25 degrees inward from vertical. Relative to
+reset-pose, the midpoint between the fingertips moves 10 cm toward the torso
+(base -X), 18 cm toward the centerline, and 20 cm downward (base -Z).
+Duration is fixed at 2.5 seconds. After the arms arrive, both grippers open to 50%.
+The joint values were calculated using the connected robot's URDF and checked
+for collisions at the target and 51 interpolated configurations from the
+measured starting posture. The script does not perform collision checking at
+runtime; a changed starting posture or environment requires a new path check.
+`init_pose` is also a MoveIt named state for left_arm, right_arm and both_arms
+after restarting the launch.
+
 ### Complete endpoint and gripper observations
 
 The ROS 1 state adapter additionally publishes, for each `{left,right}` arm:
