@@ -88,6 +88,7 @@ nodes, policy clients and their configuration belong in downstream packages.
 ```bash
 cd ~/colcon_ws
 source /opt/ros/jazzy/setup.bash
+export PKG_CONFIG_PATH=/opt/ros/one/lib/pkgconfig:$PKG_CONFIG_PATH
 colcon build --symlink-install --base-paths \
   src/jsk-ros-pkg/jsk_robot/jsk_baxter_robot/jsk_baxter_startup
 source install/setup.bash
@@ -126,16 +127,100 @@ ships the adapter under `share/jsk_baxter_startup/ros1` for use on the SDK host.
 
 ### Bridge host
 
+With `ROS_MASTER_URI` and `ROS_IP` configured for Baxter, run from this source
+package:
+
 ```bash
-source ~/colcon_ws/install/setup.bash
-export ROS_MASTER_URI=http://BAXTER_HOST:11311
-export ROS_IP=THIS_PC_IP
-ros2 run jsk_baxter_startup bridge.sh
+cd scripts
+./bridge.sh
 ```
 
-The wrapper sources `/opt/ros/one/setup.bash` and `~/colcon_ws/install/setup.bash`
-only for the bridge process. Override `BAXTER_ROS1_SETUP` and `BAXTER_ROS2_SETUP`
-for another installation. Use an **action-enabled** `ros1_bridge`;
-`--print-pairs` must list `FollowJointTrajectory` and `GripperCommand` actions.
-Run exactly one dynamic/parameter bridge on the same graph. Start downstream
-ROS 2 nodes in a separate, pure ROS 2 shell.
+This starts the ROS 1 SDK arm/gripper action servers and state adapter, then the
+ROS 1/ROS 2 bridge. Ctrl-C stops both launches and their nodes. Stop existing
+SDK servers, adapters and bridges before starting this combined wrapper.
+The robot is not automatically enabled. Uncalibrated electric grippers may move
+during SDK calibration on startup.
+
+`BAXTER_ROS1_SETUP` defaults to `~/catkin_ws/devel_baxter_sdk/setup.bash` on
+this machine; set it to your SDK workspace's setup file on another host.
+`BAXTER_ROS2_SETUP` defaults to `~/colcon_ws/install/setup.bash`.
+The ROS 1 workspace must include `baxter_interface` and the adapter's dependencies.
+Use an action-enabled `ros1_bridge` supporting `FollowJointTrajectory` and
+`GripperCommand`. The `baxter_bridge` executable uses its conversion factories
+with an explicit topic/action list and four ROS 1 callback threads. It does not
+perform continuous service discovery. Start ROS 2 clients in a separate shell sourced with the same
+ROS 2 setup (including ROS_DOMAIN_ID).
+
+The robot's two hand cameras must already be streaming. The bridge forwards
+`/cameras/{left,right}_hand_camera/image` and standard camera info,
+`/robot/joint_states`, `/baxter/{left,right}/endpoint_{pose,twist,wrench}`,
+and `/baxter/{left,right}/gripper_{state,status}` using their corresponding standard message types. Arm and gripper actions are exposed
+under `/robot/limb/{left,right}/follow_joint_trajectory` and
+`/robot/end_effector/{left,right}_gripper/gripper_action`.
+
+### Complete endpoint and gripper observations
+
+The ROS 1 state adapter additionally publishes, for each `{left,right}` arm:
+
+| Topic | Standard type | Contents |
+| --- | --- | --- |
+| `/baxter/{left,right}/endpoint_twist` | `geometry_msgs/TwistStamped` | Linear and angular velocity |
+| `/baxter/{left,right}/endpoint_wrench` | `geometry_msgs/WrenchStamped` | Force and torque |
+| `/baxter/{left,right}/gripper_status` | `diagnostic_msgs/DiagnosticArray` | All original `EndEffectorState` fields as named key/value strings |
+
+Endpoint messages retain the original timestamp. New twist/wrench topics retain
+its frame ID, including an empty frame when unspecified; no coordinate transform
+is applied. The existing `endpoint_pose` retains its legacy `base` fallback.
+Do not interpret the new vectors in a particular frame without verifying the
+source convention.
+
+`gripper_status` preserves raw position and force (SDK percentages, not metres
+or newtons), enabled/calibrated/ready/moving/gripping/missed/error/reverse flags
+(0=false, 1=true, 2=unknown), ID, source timestamp, raw state JSON and command
+metadata. Its header uses the source timestamp exactly. Unlike the existing
+normalized `gripper_state` JointState, status is published even for uncalibrated,
+error or invalid-position samples. Diagnostic severity summarizes error and
+calibration; the key/value fields contain the complete original state.
+These standard types are forwarded by the explicit Baxter bridge. Source the same workspace setup in both processes
+so that their ROS_DOMAIN_ID agrees.
+
+### RViz and robot_description
+
+`./scripts/bridge.sh` also starts ROS 2 `/baxter/robot_state_publisher` and RViz
+with the robot model and both hand images configured. The wrapper reads ROS 1
+`/robot_description` at startup and passes it as the ROS 2 publisher's
+`robot_description` parameter. Mesh package URIs are resolved to local file URIs
+on this host. Restart to refresh a changed URDF.
+
+The publisher exposes `/baxter/robot_description` with transient-local durability
+and consumes `/robot/joint_states`. Its generated TF is kept on `/baxter/tf`
+and `/baxter/tf_static`. RViz instead uses the robot's own `/tf` and `/tf_static`
+through the bridge, including the robot's gripper finger transforms.
+The fixed frame is `base`. Image and joint-state subscribers should use
+sensor-data (best-effort) QoS.
+
+Use `./bridge.sh rviz:=false` to run without the RViz window.
+
+The wrapper resolves the master hostname to IPv4 once at startup to avoid
+repeated DNS delays in ROS 1 callbacks.
+
+### MoveIt Motion Planning
+
+`./scripts/bridge.sh` also starts MoveIt 2 `move_group` and the RViz Motion
+Planning display. Choose `left_arm`, `right_arm`, or `both_arms`, select
+`Interact` to move a hand target, and use **Plan** to preview a trajectory.
+**Execute** and **Plan & Execute** command the real Baxter arms through the
+bridged SDK actions. Startup itself does not send motion goals. The default
+velocity and acceleration scaling are 0.1. The `reset_pose` named goal is
+available for each arm.
+
+The scene includes robot self-collision geometry; the hand images do not create
+obstacles automatically. Register the table and other workspace obstacles via
+Scene Objects before planning around them. Gripper actuation remains on the
+existing gripper actions; the Motion Planning configuration controls the arms.
+
+`/baxter/moveit_joint_states` contains URDF-compatible names and finger positions
+converted from calibrated gripper opening percentages and URDF limits. The raw
+joint-state topic is unchanged. See `config/moveit/README.md` for configuration
+provenance. Left, right and both-arm planning were checked against live state
+without executing the returned trajectories.

@@ -1,0 +1,82 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+Visualization Manager:
+  Class: ''
+  Global Options:
+    Fixed Frame: base
+    Background Color: 48; 48; 48
+    Frame Rate: 30
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Grid
+    Enabled: true
+    Cell Size: 0.5
+    Plane Cell Count: 20
+  - Class: rviz_default_plugins/RobotModel
+    Name: Baxter
+    Enabled: true
+    Description Source: Topic
+    Description Topic:
+      Value: /baxter/robot_description
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      History Policy: Keep Last
+      Depth: 1
+    Visual Enabled: true
+    Collision Enabled: false
+    Alpha: 1
+  - Class: rviz_default_plugins/Image
+    Name: Left hand camera
+    Enabled: true
+    Topic:
+      Value: /cameras/left_hand_camera/image
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Depth: 1
+  - Class: rviz_default_plugins/Image
+    Name: Right hand camera
+    Enabled: true
+    Topic:
+      Value: /cameras/right_hand_camera/image
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Depth: 1
+  - Class: moveit_rviz_plugin/MotionPlanning
+    Name: MotionPlanning
+    Enabled: true
+    Robot Description: robot_description
+    Planning Scene Topic: /monitored_planning_scene
+    Planning Request:
+      Planning Group: left_arm
+      Query Goal State: true
+      Query Start State: false
+    Planned Path:
+      Trajectory Topic: /display_planned_path
+      Loop Animation: false
+      State Display Time: 0.05 s
+    Scene Robot:
+      Robot Alpha: 0.5
+    Value: true
+  Tools:
+  - Class: rviz_default_plugins/Interact
+    Hide Inactive Objects: true
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Select
+  - Class: rviz_default_plugins/FocusCamera
+  - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 3.5
+      Pitch: 0.3
+      Yaw: 0.8
+      Focal Point:
+        X: 0.3
+        Y: 0
+        Z: 0.2
+Window Geometry:
+  Width: 1400
+  Height: 900
