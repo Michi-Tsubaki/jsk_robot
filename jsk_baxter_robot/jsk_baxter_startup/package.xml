@@ -42,6 +42,7 @@
   <exec_depend condition="$ROS_VERSION == 1">video_stream_opencv</exec_depend>
   <exec_depend condition="$ROS_VERSION == 1">rospy</exec_depend>
   <exec_depend condition="$ROS_VERSION == 1">geometry_msgs</exec_depend>
+  <exec_depend condition="$ROS_VERSION == 1">diagnostic_msgs</exec_depend>
   <exec_depend condition="$ROS_VERSION == 1">sensor_msgs</exec_depend>
   <exec_depend condition="$ROS_VERSION == 1">std_msgs</exec_depend>
 
