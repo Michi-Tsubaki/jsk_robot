@@ -34,11 +34,11 @@
     <joint name="lhand_joint" value="1.0" />
   </group_state>
   <group_state name="open" group="lhand_forceps">
-    <joint name="lhand_joint" value="-2.483514896" />
+    <joint name="lhand_joint" value="-2.12" />
   </group_state>
   <group_state name="close" group="lhand_forceps">
-    <!-- Measured closed: -2.615437243 rad; add 10% of the open-to-close travel for preload. -->
-    <joint name="lhand_joint" value="-2.628629478" />
+    <!-- With the 0.50 N·m effort limit, the spring-loaded tool held at about -2.77 rad. -->
+    <joint name="lhand_joint" value="-3.00" />
   </group_state>
   <group_state name="open_scissors" group="lhand_forceps">
     <joint name="lhand_joint" value="-0.8" />
