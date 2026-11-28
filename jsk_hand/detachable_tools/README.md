@@ -74,6 +74,17 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 
 YUBI setup, source CAD, and model limitations: [YUBI](meshes/yubi/README.md).
 
+### Left forceps and right needle holder settings
+
+Both XC330-T288 motors use current-based position control (mode 5).
+Open and close targets are motor joint angles. The ROS 2 close command sets
+`Goal Current`, and each motor stores its own `Current Limit` in EEPROM.
+
+| Hand / tool | ID | Open target (rad) | Close target (rad) | Default close effort (N·m) | Close goal current (approx. mA) | Motor current limit (mA) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Left `forceps` | 6 | -2.12 | -3.00 | 0.50 | 435 | 600 |
+| Right `needle_holder` | 5 | -1.87 | 0.000 | 0.50 | 435 | 600 |
+
 ## Usage
 
 Start the hands (the launch files and arguments are the same on ROS 1, `roslaunch ... <name>.launch`):
