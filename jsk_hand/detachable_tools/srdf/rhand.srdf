@@ -32,7 +32,7 @@
     <joint name="rhand_joint" value="-1.87" />
   </group_state>
   <group_state name="close" group="rhand_needle_holder">
-    <joint name="rhand_joint" value="1.0" />
+    <joint name="rhand_joint" value="0.000" />
   </group_state>
   <group_state name="open" group="rhand_forceps">
     <joint name="rhand_joint" value="-2.2" />
