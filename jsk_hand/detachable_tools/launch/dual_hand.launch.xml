@@ -7,23 +7,27 @@
   <arg name="baud_rate" default="57600" />
   <arg name="include_detacher" default="false" />
 
-  <include file="$(find-pkg-share detachable_tools)/launch/hand_control.launch.xml">
-    <arg name="side" value="lhand" />
-    <arg name="namespace" value="lhand" />
-    <arg name="controllers_file" value="$(find-pkg-share detachable_tools)/config/lhand/controllers.yaml" />
-    <arg name="tool" value="$(var left_tool)" />
-    <arg name="port_name" value="$(var left_port_name)" />
-    <arg name="baud_rate" value="$(var baud_rate)" />
-    <arg name="include_detacher" value="$(var include_detacher)" />
-  </include>
+  <group scoped="true">
+    <include file="$(find-pkg-share detachable_tools)/launch/hand_control.launch.xml">
+      <arg name="side" value="lhand" />
+      <arg name="namespace" value="lhand" />
+      <arg name="controllers_file" value="$(find-pkg-share detachable_tools)/config/lhand/controllers.yaml" />
+      <arg name="tool" value="$(var left_tool)" />
+      <arg name="port_name" value="$(var left_port_name)" />
+      <arg name="baud_rate" value="$(var baud_rate)" />
+      <arg name="include_detacher" value="$(var include_detacher)" />
+    </include>
+  </group>
 
-  <include file="$(find-pkg-share detachable_tools)/launch/hand_control.launch.xml">
-    <arg name="side" value="rhand" />
-    <arg name="namespace" value="rhand" />
-    <arg name="controllers_file" value="$(find-pkg-share detachable_tools)/config/rhand/controllers.yaml" />
-    <arg name="tool" value="$(var right_tool)" />
-    <arg name="port_name" value="$(var right_port_name)" />
-    <arg name="baud_rate" value="$(var baud_rate)" />
-    <arg name="include_detacher" value="$(var include_detacher)" />
-  </include>
+  <group scoped="true">
+    <include file="$(find-pkg-share detachable_tools)/launch/hand_control.launch.xml">
+      <arg name="side" value="rhand" />
+      <arg name="namespace" value="rhand" />
+      <arg name="controllers_file" value="$(find-pkg-share detachable_tools)/config/rhand/controllers.yaml" />
+      <arg name="tool" value="$(var right_tool)" />
+      <arg name="port_name" value="$(var right_port_name)" />
+      <arg name="baud_rate" value="$(var baud_rate)" />
+      <arg name="include_detacher" value="$(var include_detacher)" />
+    </include>
+  </group>
 </launch>

@@ -112,7 +112,10 @@ class ModularHandManager:
         )
         self.control_description_pub.publish(description)
         self._started = False
-        self._start_timer = self.node.create_timer(0.5, self._start_ros2_control, callback_group=self._group)
+        from detachable_tools_common.hand_recovery import HandRecovery
+
+        self._recovery = HandRecovery(self)
+        self._start_timer = self.node.create_timer(0.5, self._start_ros2_control)
 
     def _start_ros2_control(self) -> None:
         """Load the controllers of every tool, then activate the detacher and the attached tool."""
@@ -120,7 +123,7 @@ class ModularHandManager:
 
         if self._started:
             return
-        # Claim startup before blocking: this timer uses a reentrant callback group.
+        # Serialize startup, changes of tool and recovery in the default callback group.
         self._started = True
         response = self._call(self._list_hw, ListHardwareComponents.Request(), timeout=1.0)
         if not response or not response.component:
@@ -161,7 +164,8 @@ class ModularHandManager:
         from controller_manager_msgs.srv import SetHardwareComponentState
         from lifecycle_msgs.msg import State
 
-        ids = {"active": State.PRIMARY_STATE_ACTIVE, "unconfigured": State.PRIMARY_STATE_UNCONFIGURED}
+        ids = {"active": State.PRIMARY_STATE_ACTIVE, "inactive": State.PRIMARY_STATE_INACTIVE,
+               "unconfigured": State.PRIMARY_STATE_UNCONFIGURED}
         request = SetHardwareComponentState.Request()
         request.name = name
         request.target_state = State(id=ids[label], label=label)
@@ -181,6 +185,10 @@ class ModularHandManager:
     def _deactivate(self, model: HandModel) -> None:
         if model.attached:
             self._switch_controllers(deactivate=[gripper_controller_name(model.tool), JOINT_STATE_BROADCASTER])
+            if self._recovery.pending:
+                # An unconfigured component can still own a suspended serial session.
+                # Configure it without I/O so the following cleanup discards that session.
+                self._set_component(model.component, "inactive")
             self._set_component(model.component, "unconfigured")
         else:
             self._switch_controllers(deactivate=[JOINT_STATE_BROADCASTER])
@@ -218,7 +226,7 @@ class ModularHandManager:
     # -- model ---------------------------------------------------------------
     def _service(self, name, callback):
         if self.use_ros2_control:
-            return self.node.create_service(Trigger, name, callback, callback_group=self._group)
+            return self.node.create_service(Trigger, name, callback)
         return ros_compat.create_service(self.node, name, Trigger, callback)
 
     def _describe(self, *, tool: str, attached: bool) -> HandModel:
@@ -247,6 +255,8 @@ class ModularHandManager:
         if model.robot_description_sha256 == self.model.robot_description_sha256:
             return self.model
         self.model = model
+        if self.use_ros2_control:
+            self._recovery.select_tool()
         self.publish_model()
         self._update_robot_state_publisher(model)
         if ROS_VERSION == 1:

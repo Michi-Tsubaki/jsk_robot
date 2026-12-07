@@ -192,6 +192,9 @@ def build_control_description(
     root.set("name", f"{side}_detachable_hand")
     for tool in TOOLS:
         _merge_tool(root, side, tool, prefix=True)
+        hardware = root.find(f"ros2_control[@name='{component_name(side, tool)}']/hardware")
+        if hardware.findtext("plugin") == "dynamixel_hardware_interface/DynamixelHardware":
+            ET.SubElement(hardware, "param", name="recover_powered_motor").text = "true"
     _set_hardware_params(root, port_name, baud_rate, protocol_version)
     _indent(root)
     return ET.tostring(root, encoding="unicode")

@@ -166,6 +166,27 @@ class HandInterface:
                 # ROS 2 tool joints are <side>_<tool>_joint; keep <side>_joint available
                 self.joint_states[f"{self.side}_joint"] = position
 
+    def wait_for_tool_ready(self, timeout_sec: float | None = None) -> bool:
+        """Wait for a new ready heartbeat from this physical ROS 2 tool."""
+        if self.ros_version != 2:
+            raise RuntimeError("Tool recovery monitoring requires ROS 2")
+        import rclpy
+        from rclpy.task import Future
+        from std_msgs.msg import Bool
+
+        ready = Future()
+
+        def receive(message):
+            if message.data and not ready.done():
+                ready.set_result(True)
+
+        subscription = self.node.create_subscription(Bool, f"/{self.groupname}/tool_ready", receive, 1)
+        try:
+            rclpy.spin_until_future_complete(self.node, ready, timeout_sec=timeout_sec)
+            return ready.done() and ready.result() is True
+        finally:
+            self.node.destroy_subscription(subscription)
+
     def get_joint_state(self, joint_name: str) -> float | None:
         if ROS_VERSION == 2:
             self._spin_once(0.0)
