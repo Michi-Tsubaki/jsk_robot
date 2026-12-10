@@ -1,5 +1,6 @@
 """Kinematics and ideal pinhole camera for the ROS-only fork demo (SI units)."""
 import xml.etree.ElementTree as ET
+from functools import lru_cache
 
 import cv2
 import numpy as np
@@ -20,10 +21,11 @@ def pose_error(actual, target):
 
 
 class RightArm:
-    """Nextage right-arm IK with the chest fixed at zero; no hardware interface."""
-    def __init__(self, urdf):
+    """Nextage arm IK with the chest fixed at zero; right arm by default."""
+    def __init__(self, urdf, side='right'):
         root = ET.fromstring(urdf)
-        self.names = [f'RARM_JOINT{i}' for i in range(6)]
+        arm = {'left': 'LARM', 'right': 'RARM'}[side]
+        self.names = [f'{arm}_JOINT{i}' for i in range(6)]
         joints = [root.find(f"joint[@name='{name}']") for name in self.names]
         self.origins = [transform(np.fromstring(j.find('origin').get('xyz'), sep=' '),
                                   np.fromstring(j.find('origin').get('rpy'), sep=' '))
@@ -56,6 +58,14 @@ class RightArm:
         return result.x
 
 
+def observation_wrist_pose(dock, fork, config):
+    pose = dock.copy()
+    pose[:3, 3] += fork[:3, :3] @ config.get('observation_offset', config['approach_offset'])
+    yaw = Rotation.from_euler('z', config.get('observation_yaw_deg', 0.), degrees=True)
+    pose[:3, :3] = yaw.as_matrix() @ pose[:3, :3]
+    return pose
+
+
 def make_plan(arm, q, fork, config):
     """Precompute and validate every Cartesian sample before starting playback."""
     dt = 1.0 / config['rate']
@@ -68,6 +78,14 @@ def make_plan(arm, q, fork, config):
               ('DETACH', dock, False), ('LIFT_UP', above, False),
               ('LOWER_TO_ATTACH', dock, False), ('ATTACH', dock, True),
               ('WITHDRAW_SIDEWAYS', approach, True)]
+    if 'observation_offset' in config:
+        observation = observation_wrist_pose(dock, fork, config)
+        phases.append(('RETURN_TO_OBSERVE', observation, True))
+    if config.get('start_parked'):
+        phases = [('ABOVE_PARKED_TOOL', above, False), ('LOWER_TO_ATTACH', dock, False),
+                  ('ATTACH', dock, True), ('WITHDRAW_SIDEWAYS', approach, True),
+                  ('INSERT_SIDEWAYS', dock, True), ('DETACH', dock, False),
+                  ('LIFT_UP', above, False), ('RETURN_TO_OBSERVE', observation, False)]
     frames = []
     max_pos = max_rot = 0.
     for name, target, attached in phases:
@@ -106,17 +124,19 @@ class TagCamera:
         self.width, self.height = config['image_size']
         self.k = np.array([[config['focal_length'], 0, self.width/2],
                            [0, config['focal_length'], self.height/2], [0, 0, 1.]])
-        dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36h11)
-        if hasattr(cv2.aruco, 'generateImageMarker'):
-            self.bitmap = cv2.aruco.generateImageMarker(dictionary, config['tag_id'], 240)
-        else:
-            self.bitmap = cv2.aruco.drawMarker(dictionary, config['tag_id'], 240)
-        # OpenCV's dictionary bitmap is rotated 180 degrees relative to the
-        # AprilRobotics canonical image (and apriltag_ros PnP corner ordering).
-        self.bitmap = cv2.rotate(self.bitmap, cv2.ROTATE_180)
+        self.tag_id = config['tag_id']
+        self.bitmap = self.tag_bitmap(self.tag_id)
         self.size = config['tag_size']
 
-    def render(self, camera, tag):
+    @staticmethod
+    @lru_cache
+    def tag_bitmap(tag_id):
+        dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36h11)
+        generator = getattr(cv2.aruco, 'generateImageMarker', None) or cv2.aruco.drawMarker
+        # AprilRobotics and OpenCV use opposite orientations for the stored bitmap.
+        return cv2.rotate(generator(dictionary, tag_id, 240), cv2.ROTATE_180)
+
+    def render(self, camera, tag, tag_id=None):
         # Tag +x right, +y up, +z out of printed face. Optical camera +z forward.
         s = self.size/2
         corners = np.array([[-s,s,0,1], [s,s,0,1], [s,-s,0,1], [-s,-s,0,1]])
@@ -128,7 +148,8 @@ class TagCamera:
         pixels = (self.k @ vertices.T).T
         pixels = (pixels[:, :2] / pixels[:, 2:]).astype(np.float32)
         # Include a white quiet zone around the black tag border.
-        patch = cv2.copyMakeBorder(self.bitmap, 30, 30, 30, 30, cv2.BORDER_CONSTANT, value=255)
+        bitmap = self.bitmap if tag_id is None else self.tag_bitmap(tag_id)
+        patch = cv2.copyMakeBorder(bitmap, 30, 30, 30, 30, cv2.BORDER_CONSTANT, value=255)
         source = np.float32([[30,30], [270,30], [270,270], [30,270]])
         homography = cv2.getPerspectiveTransform(source, pixels)
         return cv2.warpPerspective(patch, homography, (self.width, self.height),
@@ -151,12 +172,25 @@ def fixed_transform(root, parent, child):
     return result
 
 
-def split_jsk_model(urdf, mesh_share):
-    """Separate the detachable right gripper; keep left gripper and both NEJINEJI units."""
+def replace_male_coupler(tool_xml, tool_frame, mesh_path):
+    """Replace both meshes with the long coupler in the URDF male-link frame."""
+    root = ET.fromstring(tool_xml)
+    name = f'{tool_frame.split("_", 1)[0]}_screwlock_male_1'
+    link = root.find(f"link[@name='{name}']")
+    for tag in ('visual', 'collision'):
+        mesh = link.find(f'{tag}/geometry/mesh')
+        mesh.set('filename', mesh_path.as_uri())
+        mesh.set('scale', '0.001 0.001 0.001')
+    return ET.tostring(root, encoding='unicode')
+
+
+def split_jsk_model(urdf, mesh_share, side='right'):
+    """Separate the active gripper; keep the opposite gripper and both NEJINEJI units."""
     import copy
     root = ET.fromstring(urdf)
-    wrist_tool = fixed_transform(root, 'RARM_JOINT5_Link', 'rhand_base_link')
-    wrist_camera = fixed_transform(root, 'RARM_JOINT5_Link', 'RARM_CAMERA_Link')
+    arm, hand = {'left': ('LARM', 'lhand'), 'right': ('RARM', 'rhand')}[side]
+    wrist_tool = fixed_transform(root, f'{arm}_JOINT5_Link', f'{hand}_base_link')
+    wrist_camera = fixed_transform(root, f'{arm}_JOINT5_Link', f'{arm}_CAMERA_Link')
     # The upstream JSK model still uses the package name from before the rename.
     for mesh in root.findall('.//mesh'):
         uri = mesh.get('filename')
@@ -164,14 +198,14 @@ def split_jsk_model(urdf, mesh_share):
             prefix = f'package://{name}/'
             if uri.startswith(prefix):
                 mesh.set('filename', (mesh_share / uri[len(prefix):]).as_uri())
-    descendants = {'rhand_base_link'}
+    descendants = {f'{hand}_base_link'}
     while True:
         children = {j.find('child').get('link') for j in root.findall('joint')
                     if j.find('parent').get('link') in descendants}
         if children <= descendants:
             break
         descendants |= children
-    tool = ET.Element('robot', name='detachable_right_gripper')
+    tool = ET.Element('robot', name=f'detachable_{side}_gripper')
     for element in list(root):
         if element.tag == 'material':
             tool.append(copy.deepcopy(element))

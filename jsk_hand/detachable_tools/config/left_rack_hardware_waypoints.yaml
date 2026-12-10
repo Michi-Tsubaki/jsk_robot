@@ -1,0 +1,172 @@
+waypoints:
+  waypoint0-1:
+    recorded_at: '2026-12-10T20:53:35+09:00'
+    reference_frame: WAIST
+    link: LARM_JOINT5_Link
+    position_m:
+    - 0.359226
+    - 0.4372404
+    - 0.2914991
+    quaternion_xyzw:
+    - 0.607815339
+    - -0.340151973
+    - 0.634224295
+    - 0.335584105
+    fullbody_joint_positions_rad:
+      CHEST_JOINT0: -4.581e-05
+      HEAD_JOINT0: 6.136e-05
+      HEAD_JOINT1: 0.0
+      LARM_JOINT0: 0.4324315
+      LARM_JOINT1: -0.9398972
+      LARM_JOINT2: -1.59640031
+      LARM_JOINT3: -0.30557496
+      LARM_JOINT4: 0.8022515
+      LARM_JOINT5: 1.47015577
+      RARM_JOINT0: 0.25802075
+      RARM_JOINT1: -0.14365306
+      RARM_JOINT2: -2.17399084
+      RARM_JOINT3: 0.35326111
+      RARM_JOINT4: 0.73422456
+      RARM_JOINT5: -0.01308236
+    updated_at: '2026-12-10T21:02:34+09:00'
+  dockpoint0:
+    recorded_at: '2026-12-10T21:50:35+09:00'
+    reference_frame: WAIST
+    link: LARM_JOINT5_Link
+    position_m:
+    - 0.3582434
+    - 0.5251887
+    - 0.2889345
+    quaternion_xyzw:
+    - 0.6077101
+    - -0.340277191
+    - 0.634201824
+    - 0.335690205
+    fullbody_joint_positions_rad:
+      CHEST_JOINT0: -1.963e-05
+      HEAD_JOINT0: -6.136e-05
+      HEAD_JOINT1: 0.0
+      LARM_JOINT0: 0.60714769
+      LARM_JOINT1: -1.18059556
+      LARM_JOINT2: -1.16490256
+      LARM_JOINT3: -0.22091056
+      LARM_JOINT4: 0.58910998
+      LARM_JOINT5: 1.39264337
+      RARM_JOINT0: 0.25802075
+      RARM_JOINT1: -0.14365306
+      RARM_JOINT2: -2.17399084
+      RARM_JOINT3: 0.35326111
+      RARM_JOINT4: 0.73422456
+      RARM_JOINT5: -0.01308236
+  waypoint0-2:
+    recorded_at: '2026-12-10T21:11:34+09:00'
+    reference_frame: WAIST
+    link: LARM_JOINT5_Link
+    position_m:
+    - 0.3592257
+    - 0.527206
+    - 0.3414736
+    quaternion_xyzw:
+    - 0.607798632
+    - -0.340172214
+    - 0.634218323
+    - 0.335605135
+    fullbody_joint_positions_rad:
+      CHEST_JOINT0: -3.927e-05
+      HEAD_JOINT0: -6.136e-05
+      HEAD_JOINT1: 0.0
+      LARM_JOINT0: 0.580034
+      LARM_JOINT1: -1.30653602
+      LARM_JOINT2: -1.15732783
+      LARM_JOINT3: -0.24857932
+      LARM_JOINT4: 0.70851505
+      LARM_JOINT5: 1.38061125
+      RARM_JOINT0: 0.25802075
+      RARM_JOINT1: -0.14365306
+      RARM_JOINT2: -2.17399084
+      RARM_JOINT3: 0.35326111
+      RARM_JOINT4: 0.73422456
+      RARM_JOINT5: -0.01308236
+  waypoint0-3:
+    recorded_at: '2026-12-10T21:12:43+09:00'
+    reference_frame: WAIST
+    link: LARM_JOINT5_Link
+    position_m:
+    - 0.3592375
+    - 0.4272335
+    - 0.3414661
+    quaternion_xyzw:
+    - 0.607793064
+    - -0.340184867
+    - 0.634213266
+    - 0.335611949
+    fullbody_joint_positions_rad:
+      CHEST_JOINT0: -4.581e-05
+      HEAD_JOINT0: -6.136e-05
+      HEAD_JOINT1: 0.0
+      LARM_JOINT0: 0.36553303
+      LARM_JOINT1: -1.04888803
+      LARM_JOINT2: -1.64241591
+      LARM_JOINT3: -0.38906069
+      LARM_JOINT4: 0.95941294
+      LARM_JOINT5: 1.43707316
+      RARM_JOINT0: 0.25802075
+      RARM_JOINT1: -0.14365306
+      RARM_JOINT2: -2.17399084
+      RARM_JOINT3: 0.35326111
+      RARM_JOINT4: 0.73422456
+      RARM_JOINT5: -0.01308236
+  preparepoint0:
+    recorded_at: '2026-12-10T21:16:18+09:00'
+    reference_frame: WAIST
+    link: LARM_JOINT5_Link
+    position_m:
+    - 0.359252
+    - 0.5271848
+    - 0.3115263
+    quaternion_xyzw:
+    - 0.607765237
+    - -0.340211442
+    - 0.634218575
+    - 0.335625371
+    fullbody_joint_positions_rad:
+      CHEST_JOINT0: -4.581e-05
+      HEAD_JOINT0: -6.136e-05
+      HEAD_JOINT1: 0.0
+      LARM_JOINT0: 0.5970335
+      LARM_JOINT1: -1.23684503
+      LARM_JOINT2: -1.15786888
+      LARM_JOINT3: -0.23115899
+      LARM_JOINT4: 0.63866779
+      LARM_JOINT5: 1.38775746
+      RARM_JOINT0: 0.25802075
+      RARM_JOINT1: -0.14365306
+      RARM_JOINT2: -2.17399084
+      RARM_JOINT3: 0.35326111
+      RARM_JOINT4: 0.73422456
+      RARM_JOINT5: -0.01308236
+transitions:
+  waypoint0-1_to_dockpoint0:
+    from: waypoint0-1
+    to: dockpoint0
+    duration_s: 5.0
+    path: cartesian
+    time_profile: minimum_jerk
+  waypoint0-2_to_waypoint0-3:
+    from: waypoint0-2
+    to: waypoint0-3
+    duration_s: 2.335
+    path: cartesian
+    time_profile: minimum_jerk
+  waypoint0-2_to_preparepoint0:
+    from: waypoint0-2
+    to: preparepoint0
+    duration_s: 1.0
+    path: cartesian
+    time_profile: minimum_jerk
+  preparepoint0_to_dockpoint0:
+    from: preparepoint0
+    to: dockpoint0
+    duration_s: 5.0
+    path: cartesian
+    time_profile: minimum_jerk

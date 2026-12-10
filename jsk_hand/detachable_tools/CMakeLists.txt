@@ -31,6 +31,7 @@ set(_ros1_scripts
 # ROS 2 only
 set(_ros2_scripts
   scripts/apriltag_fork_sim.py
+  scripts/nextage_detachable_tool_demo.py
   scripts/nextage_fork_server.py
   scripts/detect_hand_tools.py
   scripts/loop_closure_relay.py
@@ -62,7 +63,7 @@ if("$ENV{ROS_VERSION}" EQUAL 2)
   # roseus generates the EusLisp messages of the packages found here (ament_package hook)
   find_package(roseus REQUIRED)
   foreach(_msg_pkg
-      action_msgs builtin_interfaces control_msgs diagnostic_msgs
+      action_msgs builtin_interfaces control_msgs controller_manager_msgs diagnostic_msgs
       sensor_msgs std_msgs std_srvs trajectory_msgs)
     find_package(${_msg_pkg} REQUIRED)
   endforeach()
@@ -88,6 +89,7 @@ if("$ENV{ROS_VERSION}" EQUAL 2)
     DESTINATION share/${PROJECT_NAME}
   )
   install(FILES launch/surgenoid_needle_holder_display.launch.py
+    launch/left_rack_live_apriltag.launch.py
     DESTINATION share/${PROJECT_NAME}/launch)
   foreach(_launch ${_launch_names})
     install(FILES launch/${_launch}.launch.xml
