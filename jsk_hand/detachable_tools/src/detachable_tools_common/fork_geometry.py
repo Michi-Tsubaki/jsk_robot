@@ -41,16 +41,23 @@ def collision_triangles(tool_xml, tool_pose):
         for col in link.findall('collision'):
             mesh = col.find('geometry/mesh')
             if mesh is None:
-                raise ValueError('Seat validation requires STL collision geometry')
-            uri = urlparse(mesh.get('filename'))
-            if uri.scheme != 'file':
-                raise ValueError('Resolve mesh URIs before validating the seat')
-            data = Path(unquote(uri.path)).read_bytes()
-            count = int.from_bytes(data[80:84], 'little')
-            if len(data) != 84 + 50*count:
-                raise ValueError('Expected binary STL')
-            vertices = np.frombuffer(data,dtype,offset=84)['vertices'].astype(float)
-            vertices *= np.fromstring(mesh.get('scale', '1 1 1'), sep=' ')
+                import trimesh
+
+                cylinder = col.find('geometry/cylinder')
+                if cylinder is None:
+                    raise ValueError('Seat validation requires an STL or cylinder collision geometry')
+                vertices = trimesh.creation.cylinder(
+                    radius=float(cylinder.get('radius')), height=float(cylinder.get('length'))).triangles
+            else:
+                uri = urlparse(mesh.get('filename'))
+                if uri.scheme != 'file':
+                    raise ValueError('Resolve mesh URIs before validating the seat')
+                data = Path(unquote(uri.path)).read_bytes()
+                count = int.from_bytes(data[80:84], 'little')
+                if len(data) != 84 + 50*count:
+                    raise ValueError('Expected binary STL')
+                vertices = np.frombuffer(data,dtype,offset=84)['vertices'].astype(float)
+                vertices *= np.fromstring(mesh.get('scale', '1 1 1'), sep=' ')
             origin = col.find('origin')
             local = np.eye(4) if origin is None else transform(
                 np.fromstring(origin.get('xyz', '0 0 0'),sep=' '),

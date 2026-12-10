@@ -71,6 +71,7 @@
   <exec_depend condition="$ROS_VERSION == 2">rviz2</exec_depend>
   <!-- AprilTag / Nextage kinematic simulation -->
   <exec_depend condition="$ROS_VERSION == 2">apriltag_ros</exec_depend>
+  <exec_depend condition="$ROS_VERSION == 2">tf2_msgs</exec_depend>
   <exec_depend condition="$ROS_VERSION == 2">nextage_description</exec_depend>
   <exec_depend condition="$ROS_VERSION == 2">python3-opencv</exec_depend>
   <exec_depend condition="$ROS_VERSION == 2">python3-scipy</exec_depend>

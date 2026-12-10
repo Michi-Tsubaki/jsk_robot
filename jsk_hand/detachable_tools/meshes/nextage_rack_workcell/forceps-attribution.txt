@@ -1,0 +1,20 @@
+Straight tissue forceps derived from "Inspec Tissue Tweezers Straight 1
+RemoveHighlightON.stl" (archive "c_Surgical Instruments.7z", folder
+Surgical Instruments/Tweezers/Tissue Tweezers 1) in 3D-COSI ~ 3D Collection
+of Surgical Instruments, https://zenodo.org/records/8379918
+(doi:10.5281/zenodo.8379918), licensed under Creative Commons Attribution
+4.0 International (https://creativecommons.org/licenses/by/4.0/).
+
+Luijten G, Gsaxner C, Li J, Pepe A, Ambigapathy N, Kim M, Chen X, Kleesiek J,
+Hölzle F, Puladi B, Egger J. 3D surgical instrument collection for computer
+vision and extended reality. Scientific Data 10, 796 (2023).
+https://doi.org/10.1038/s41597-023-02684-0
+
+Changes: converted mm to m and aligned to principal axes (tip at the origin,
++x toward the tips, +y the blade-opening direction); display mesh decimated
+to 40000 faces; collision hulls of 5 mm axial slices, one per blade, with a
+0.05 mm qhull tolerance; mass and inertia from the closed scan at
+8000 kg/m3. Source SHA-256 and CRC32 are in source.json. Chosen as a
+look-alike of the 14.5 cm Lane tissue forceps
+(https://vubu-medical.de/en/surgical-instruments/lane-tissue-forceps-2x3-teeth-14-5cm.html);
+it is not a scan of that product.

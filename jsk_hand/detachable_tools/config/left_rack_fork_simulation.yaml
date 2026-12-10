@@ -1,0 +1,87 @@
+# Simulation geometry, not an on-robot calibration. All positions in WAIST metres.
+arm: left
+rate: 20.0
+segment_seconds: 3.5
+latch_seconds: 0.75
+fork_rpy: [0.0, 0.0, 0.0]
+# WAIST offsets aligning the modeled Tag 0 coupling face with taught dockpoint0.
+rack_model_offset_xyz: [0.01132, -0.02351, 0.03341]
+# SolidWorks long-screw groove seated in the fork. The spacer meets its lower face.
+fork_to_tool_xyz: [0.0, 0.0, -0.038175]
+fork_to_tool_rpy: [3.141592653589793, 0.0, -1.5707963267948966]
+male_coupler_mesh: meshes/nextage_rack_workcell/long_screwlock_male_ring_fit.stl
+calibrated_fork_seating: true
+# Synthetic AprilTag confirms the selected station. The taught CAD pose drives seating.
+simulation_tag_confirmation_position_m: 0.005
+# Hole entrance datum in the native LARM_NEJINEJI_Link and seated fork frames.
+female_ring_face_xyz: [0.0363218, 0.02753, 0.03633]
+female_ring_seated_z: 0.015125
+approach_offset: [0.0, -0.07, 0.0]
+observation_offset: [0.15, -0.1444, 0.040875]
+lift_distance: 0.12
+# Approximate camera body center in LARM_FTSENSOR_Link from the CAD and rack photo.
+# +X is the front of the sensor and +Z runs along the wrist axis.
+camera_in_force_sensor_xyz: [0.0475, 0.0, 0.001]
+# D405 body frame to ROS optical convention.
+camera_optical_rpy: [-1.5707963267948966, 0.0, -1.5707963267948966]
+live_camera_optical_frame: lhand_camera_color_optical_frame
+vision_timeout_seconds: 5.0
+# Wrist-relative search positions after the initial observation attempt.
+tag_search_wrist_offsets_deg: [15.0, 30.0, -15.0, -30.0]
+# Stand off from the mating faces until tool seating and the detacher are calibrated.
+hardware_preseat_distance: 0.035
+tag_size: 0.016
+tag_thickness: 0.0002
+image_size: [640, 480]
+focal_length: 600.0
+rack_workcell: true
+start_parked: true
+# Upward-facing sticker on the flat bridge between the opening and the screw pad.
+default_station: 3
+fork_to_tag_xyz: [0.0, 0.040, 0.00345]
+fork_to_tag_rpy: [0.0, 0.0, 0.0]
+stations:
+  1:
+    tool: yubi
+    fork_xyz: [0.05, 0.55, 0.185]
+    tag_id: 1
+    initial_seed: [1.163963, -0.891854, -1.938524, -0.193718, 1.009827, -0.555622]
+  2:
+    tool: forceps_gripper
+    fork_xyz: [0.20, 0.55, 0.185]
+    tag_id: 2
+    initial_seed: [0.838098, -0.989723, -1.689576, -0.279573, 0.892630, -0.289851]
+  3:
+    tool: needle_holder
+    hardware_tool: generic
+    fork_xyz: [0.35, 0.55, 0.185]
+    tag_id: 3
+    live_tag_id: 0
+    hardware_taught_detach:
+      waypoints_file: left_rack_hardware_waypoints.yaml
+      max_joint_speed: 0.40
+      release_duration_s: 1.0
+      lift_duration_s: 4.0
+      tag_feedback:
+        enabled: false
+    hardware_taught_attach:
+      seated_waypoint: dockpoint0
+      preinsert_duration_s: 3.0
+      search_depth_m: 0.003
+      search_duration_s: 5.0
+      wrist_swing_deg: 3.0
+      tighten_duration_s: 0.30
+    hardware_fixed_approach:
+      waypoint_xyz: [0.33, 0.30, 0.43]
+      stop_z: 0.40
+      occupied_bay_center: [0.35, 0.565, 0.195]
+      occupied_bay_size: [0.22, 0.18, 0.25]
+      force_change_n: 2.0
+    hardware_exchange:
+      calibrated: false
+      # Overhead pose where the left webcam decoded the physical ID 0.
+      observation_wrist_xyz: [0.3025, 0.59, 0.45]
+      observation_wrist_rpy: [0.7853981634, -1.5707963268, 0.0]
+    # The hardware wrist camera clears the arm with this small yaw adjustment.
+    hardware_observation_yaw_deg: -8.0
+    initial_seed: [0.637639, -1.254646, -1.081993, -0.253403, 0.592540, -0.012536]
